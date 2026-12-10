@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% macro table(rows, act) %}<div class="scroll"><table><tr><th>Người gửi</th><th>Loại</th><th>Thời gian</th><th>Lý do</th><th>Trạng thái</th></tr>
+{% for r in rows %}<tr><td>{{r.name}}</td><td>{{'Nghỉ phép' if r.kind=='leave' else 'Tăng ca'}}</td>
+<td>{{r.start}}{% if r.kind=='leave' %} đến {{r.end}} ({{'%g'|format(r.amount)}} ngày){% else %} ({{'%g'|format(r.amount)}} giờ){% endif %}</td>
+<td>{{r.reason}}</td><td>{{r.status}}{% if r.status=='Chờ duyệt' %}: {{ROLES[r.chain.split(',')[r.step]]}}{% endif %}<br><small>{{r.log}}</small>
+{% if act %}<br>{% for a,l in [('approve','Duyệt'),('reject','Từ chối')] %}<form class="inline" method="post" action="/requests/{{r.id}}/{{a}}">
+<input type="hidden" name="csrf" value="{{session.csrf}}"><button>{{l}}</button></form> {% endfor %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">Chưa có đơn nào.</td></tr>{% endfor %}</table></div>{% endmacro %}
+{% block body %}
+<section><h3>Tạo đơn (còn {{'%g'|format(balance)}} ngày phép)</h3><form method="post" action="/requests">
+<input type="hidden" name="csrf" value="{{session.csrf}}">
+<select name="kind"><option value="leave">Nghỉ phép</option><option value="ot">Tăng ca</option></select>
+<label>Từ ngày <input type="date" name="start" required></label>
+<label>Đến ngày (nghỉ phép) <input type="date" name="end"></label>
+<label>Số giờ (tăng ca) <input type="number" name="hours" min="0.5" max="12" step="0.5"></label>
+<input name="reason" placeholder="Lý do" required> <button>Gửi đơn</button></form></section>
+{% if user.role != 'employee' %}<section><h3>Chờ bạn duyệt</h3>{{table(pending, true)}}</section>{% endif %}
+<section><h3>Đơn của tôi</h3>{{table(mine, false)}}</section>
+<section><h3>Trợ lý chatbot</h3><div id="log" aria-live="polite"></div>
+<form id="chat"><input id="msg" placeholder="Tôi còn bao nhiêu ngày phép?" required> <button>Hỏi</button></form></section>
+<script>
+const form=document.getElementById('chat'),log=document.getElementById('log'),msg=document.getElementById('msg');
+const add=t=>{const p=document.createElement('p');p.textContent=t;log.append(p)};
+form.onsubmit=async e=>{e.preventDefault();const message=msg.value;msg.value='';add('Bạn: '+message);
+try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':'{{session.csrf}}'},body:JSON.stringify({message})});
+add('Trợ lý: '+(await r.json()).reply)}catch{add('Không gửi được. Hãy thử lại.')}};
+</script>{% endblock %}
