@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<section><form method="post">
+<input type="hidden" name="csrf" value="{{session.csrf}}">
+<input name="username" placeholder="Tên đăng nhập" required>
+<input name="password" type="password" placeholder="Mật khẩu" required>
+<button>Đăng nhập</button></form></section>{% endblock %}

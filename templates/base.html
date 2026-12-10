@@ -1,0 +1,16 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nghỉ phép và tăng ca</title>
+<style>
+body{font-family:"Be Vietnam Pro",system-ui,sans-serif;max-width:860px;margin:auto;padding:16px;background:#f3f6f5;color:#16302b}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0f6b5c}
+section{background:#fff;padding:16px;margin:16px 0;border-radius:6px}
+input,select,button{font:inherit;padding:8px;margin:4px 0}button{background:#0f6b5c;color:#fff;border:0;border-radius:4px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #dde5e3}
+.scroll{overflow-x:auto}form.inline{display:inline}
+</style>
+<header><h2>Nghỉ phép và tăng ca</h2>
+{% if user %}<form method="post" action="/logout">{{user.name}} ({{ROLES[user.role]}})
+<input type="hidden" name="csrf" value="{{session.csrf}}"> <button>Đăng xuất</button></form>{% endif %}</header>
+{% for m in get_flashed_messages() %}<p role="status"><b>{{m}}</b></p>{% endfor %}
+{% block body %}{% endblock %}
+</html>
